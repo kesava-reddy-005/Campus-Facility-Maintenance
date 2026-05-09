@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<header class="app-header">
+    <div class="header-content">
+        <div class="logo"><i class="fas fa-tools"></i><span>Campus Facility Maintenance</span></div>
+        <a th:href="@{/maintenance}" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Back to List</a>
+    </div>
+</header>
+<main class="container">
+    <div class="form-panel">
+        <div class="form-header">
+            <h2><i class="fas fa-clipboard-list"></i> <span th:text="${pageTitle}">Request</span></h2>
+            <p class="form-subtitle"><i class="fas fa-info-circle"></i> Priority Score, Category, and Status are auto-calculated on save.</p>
+        </div>
+        <form th:action="@{/maintenance/save}" th:object="${maintenanceRequest}" method="post" class="maintenance-form">
+            <input type="hidden" th:field="*{requestId}">
+
+            <div class="form-section">
+                <h3><i class="fas fa-user"></i> Requester Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="raisedByName">Raised By Name <span class="required">*</span></label>
+                        <input type="text" id="raisedByName" th:field="*{raisedByName}" placeholder="Enter full name" th:classappend="${#fields.hasErrors('raisedByName')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('raisedByName')}" th:errors="*{raisedByName}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="department">Department <span class="required">*</span></label>
+                        <select id="department" th:field="*{department}" th:classappend="${#fields.hasErrors('department')} ? 'input-error' : ''">
+                            <option value="">Select Department</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="Administration">Administration</option>
+                            <option value="Library">Library</option>
+                            <option value="Hostel">Hostel</option>
+                            <option value="Sports">Sports</option>
+                        </select>
+                        <span class="error-text" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="fas fa-building"></i> Location Details</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="blockName">Block Name <span class="required">*</span></label>
+                        <select id="blockName" th:field="*{blockName}" th:classappend="${#fields.hasErrors('blockName')} ? 'input-error' : ''">
+                            <option value="">Select Block</option>
+                            <option value="Block A">Block A</option>
+                            <option value="Block B">Block B</option>
+                            <option value="Block C">Block C</option>
+                            <option value="Block D">Block D</option>
+                            <option value="Block E">Block E</option>
+                            <option value="Admin Block">Admin Block</option>
+                            <option value="Library Block">Library Block</option>
+                            <option value="Hostel Block 1">Hostel Block 1</option>
+                            <option value="Hostel Block 2">Hostel Block 2</option>
+                        </select>
+                        <span class="error-text" th:if="${#fields.hasErrors('blockName')}" th:errors="*{blockName}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomNumber">Room Number <span class="required">*</span></label>
+                        <input type="text" id="roomNumber" th:field="*{roomNumber}" placeholder="e.g., 101" th:classappend="${#fields.hasErrors('roomNumber')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('roomNumber')}" th:errors="*{roomNumber}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="fas fa-wrench"></i> Issue Details</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="facilityType">Facility Type <span class="required">*</span></label>
+                        <select id="facilityType" th:field="*{facilityType}" th:classappend="${#fields.hasErrors('facilityType')} ? 'input-error' : ''">
+                            <option value="">Select Facility Type</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Plumbing">Plumbing</option>
+                            <option value="HVAC">HVAC</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="IT Equipment">IT Equipment</option>
+                            <option value="Building Structure">Building Structure</option>
+                            <option value="Fire Safety">Fire Safety</option>
+                            <option value="Elevator">Elevator</option>
+                            <option value="Cleaning">Cleaning</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <span class="error-text" th:if="${#fields.hasErrors('facilityType')}" th:errors="*{facilityType}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="issueSeverity">Issue Severity <span class="required">*</span></label>
+                        <select id="issueSeverity" th:field="*{issueSeverity}" th:classappend="${#fields.hasErrors('issueSeverity')} ? 'input-error' : ''">
+                            <option value="">Select Severity</option>
+                            <option value="Low">Low (Score: 10)</option>
+                            <option value="Medium">Medium (Score: 20)</option>
+                            <option value="High">High (Score: 30)</option>
+                        </select>
+                        <span class="error-text" th:if="${#fields.hasErrors('issueSeverity')}" th:errors="*{issueSeverity}"></span>
+                    </div>
+                </div>
+                <div class="form-group full-width">
+                    <label for="issueDescription">Issue Description <span class="required">*</span></label>
+                    <textarea id="issueDescription" th:field="*{issueDescription}" rows="4" placeholder="Describe the issue in detail..." th:classappend="${#fields.hasErrors('issueDescription')} ? 'input-error' : ''"></textarea>
+                    <span class="error-text" th:if="${#fields.hasErrors('issueDescription')}" th:errors="*{issueDescription}"></span>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="fas fa-calendar-alt"></i> Dates &amp; Costs</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="requestDate">Request Date <span class="required">*</span></label>
+                        <input type="date" id="requestDate" th:field="*{requestDate}" th:classappend="${#fields.hasErrors('requestDate')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('requestDate')}" th:errors="*{requestDate}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="resolvedDate">Resolved Date <span class="hint">(leave empty = Pending)</span></label>
+                        <input type="date" id="resolvedDate" th:field="*{resolvedDate}" th:classappend="${#fields.hasErrors('resolvedDate')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('resolvedDate')}" th:errors="*{resolvedDate}"></span>
+                    </div>
+                </div>
+                <div class="form-grid form-grid-3">
+                    <div class="form-group">
+                        <label for="estimatedRepairCost">Est. Repair Cost (&#8377;) <span class="required">*</span></label>
+                        <input type="number" id="estimatedRepairCost" th:field="*{estimatedRepairCost}" min="0" step="0.01" placeholder="0.00" th:classappend="${#fields.hasErrors('estimatedRepairCost')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('estimatedRepairCost')}" th:errors="*{estimatedRepairCost}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="actualRepairCost">Actual Repair Cost (&#8377;) <span class="required">*</span></label>
+                        <input type="number" id="actualRepairCost" th:field="*{actualRepairCost}" min="0" step="0.01" placeholder="0.00" th:classappend="${#fields.hasErrors('actualRepairCost')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('actualRepairCost')}" th:errors="*{actualRepairCost}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="downtimeHours">Downtime Hours <span class="required">*</span></label>
+                        <input type="number" id="downtimeHours" th:field="*{downtimeHours}" min="0" step="0.5" placeholder="0.0" th:classappend="${#fields.hasErrors('downtimeHours')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('downtimeHours')}" th:errors="*{downtimeHours}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="fas fa-comment-alt"></i> Additional Notes</h3>
+                <div class="form-group full-width">
+                    <label for="remarks">Remarks</label>
+                    <textarea id="remarks" th:field="*{remarks}" rows="3" placeholder="Any additional notes..."></textarea>
+                </div>
+            </div>
+
+            <!-- Auto-calculated info box -->
+            <div class="auto-calc-info">
+                <h3><i class="fas fa-calculator"></i> Auto-Calculated Fields</h3>
+                <div class="calc-rules">
+                    <div class="calc-rule">
+                        <strong>Priority Score</strong> = Severity Score + Downtime Score + Cost Score
+                    </div>
+                    <div class="calc-rule">
+                        <strong>Category:</strong> Routine (&lt;50) | Important (50-69) | Urgent (&#8805;70)
+                    </div>
+                    <div class="calc-rule">
+                        <strong>Status:</strong> Pending (no resolved date) | Resolved | Resolved with Extra Cost
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/maintenance}" class="btn btn-ghost btn-lg"><i class="fas fa-times"></i> Cancel</a>
+                <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save"></i> Save Request</button>
+            </div>
+        </form>
+    </div>
+</main>
+<footer class="app-footer"><p>&copy; 2026 Campus Facility Maintenance System.</p></footer>
+</body>
+</html>

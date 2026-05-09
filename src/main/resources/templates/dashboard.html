@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Campus Facility Maintenance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<header class="app-header">
+    <div class="header-content">
+        <div class="logo"><i class="fas fa-tools"></i><span>Campus Facility Maintenance</span></div>
+        <div class="header-nav">
+            <a th:href="@{/maintenance}" class="btn btn-ghost"><i class="fas fa-list"></i> Requests</a>
+            <a th:href="@{/maintenance/add}" class="btn btn-primary"><i class="fas fa-plus"></i> New Request</a>
+        </div>
+    </div>
+</header>
+<main class="container">
+    <div class="dashboard-title">
+        <h1><i class="fas fa-chart-bar"></i> Facility Maintenance Analytics Dashboard</h1>
+    </div>
+
+    <!-- KPI Cards Row 1: Status -->
+    <div class="kpi-section">
+        <h2 class="section-heading"><i class="fas fa-clipboard-check"></i> Request Overview</h2>
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-total">
+                <div class="kpi-icon"><i class="fas fa-file-alt"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" th:text="${totalRequests}">0</span>
+                    <span class="kpi-label">Total Requests</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-pending">
+                <div class="kpi-icon"><i class="fas fa-clock"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" th:text="${pendingRequests}">0</span>
+                    <span class="kpi-label">Pending</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-resolved">
+                <div class="kpi-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" th:text="${resolvedRequests}">0</span>
+                    <span class="kpi-label">Resolved</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-extra">
+                <div class="kpi-icon"><i class="fas fa-exclamation-circle"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" th:text="${extraCostRequests}">0</span>
+                    <span class="kpi-label">Resolved with Extra Cost</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-pct">
+                <div class="kpi-icon"><i class="fas fa-percentage"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" th:text="${resolvedPercentage} + '%'">0%</span>
+                    <span class="kpi-label">Resolved %</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards Row 2: Category -->
+    <div class="kpi-section">
+        <h2 class="section-heading"><i class="fas fa-tags"></i> Category Breakdown</h2>
+        <div class="kpi-grid kpi-grid-3">
+            <div class="kpi-card kpi-routine">
+                <div class="kpi-icon"><i class="fas fa-cog"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" th:text="${routineRequests}">0</span>
+                    <span class="kpi-label">Routine</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-important">
+                <div class="kpi-icon"><i class="fas fa-star"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" th:text="${importantRequests}">0</span>
+                    <span class="kpi-label">Important</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-urgent">
+                <div class="kpi-icon"><i class="fas fa-fire"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" th:text="${urgentRequests}">0</span>
+                    <span class="kpi-label">Urgent</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards Row 3: Costs & Scores -->
+    <div class="kpi-section">
+        <h2 class="section-heading"><i class="fas fa-chart-line"></i> Costs &amp; Scores</h2>
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-rupee-sign"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value">&#8377;<span th:text="${totalEstimatedCost}">0</span></span>
+                    <span class="kpi-label">Total Est. Cost</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-receipt"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value">&#8377;<span th:text="${totalActualCost}">0</span></span>
+                    <span class="kpi-label">Total Actual Cost</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-hourglass-half"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value"><span th:text="${avgDowntimeHours}">0</span>h</span>
+                    <span class="kpi-label">Avg Downtime</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-tachometer-alt"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" th:text="${avgPriorityScore}">0</span>
+                    <span class="kpi-label">Avg Priority Score</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-arrow-up"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" th:text="${highestPriorityScore}">0</span>
+                    <span class="kpi-label">Highest Priority</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-arrow-down"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" th:text="${lowestPriorityScore}">0</span>
+                    <span class="kpi-label">Lowest Priority</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-highlight">
+                <div class="kpi-icon"><i class="fas fa-building"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value kpi-value-sm" th:text="${blockHighestUrgent}">N/A</span>
+                    <span class="kpi-label">Block with Most Urgent</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Distribution Tables -->
+    <div class="dist-section">
+        <h2 class="section-heading"><i class="fas fa-chart-pie"></i> Distribution Analysis</h2>
+        <div class="dist-grid">
+            <div class="dist-card">
+                <h3>Department-wise</h3>
+                <table>
+                    <thead><tr><th>Department</th><th>Count</th></tr></thead>
+                    <tbody>
+                        <tr th:each="entry : ${departmentWise}">
+                            <td th:text="${entry.key}"></td>
+                            <td><span class="count-badge" th:text="${entry.value}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="dist-card">
+                <h3>Block-wise</h3>
+                <table>
+                    <thead><tr><th>Block</th><th>Count</th></tr></thead>
+                    <tbody>
+                        <tr th:each="entry : ${blockWise}">
+                            <td th:text="${entry.key}"></td>
+                            <td><span class="count-badge" th:text="${entry.value}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="dist-card">
+                <h3>Facility Type-wise</h3>
+                <table>
+                    <thead><tr><th>Facility</th><th>Count</th></tr></thead>
+                    <tbody>
+                        <tr th:each="entry : ${facilityTypeWise}">
+                            <td th:text="${entry.key}"></td>
+                            <td><span class="count-badge" th:text="${entry.value}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="dist-card">
+                <h3>Severity-wise</h3>
+                <table>
+                    <thead><tr><th>Severity</th><th>Count</th></tr></thead>
+                    <tbody>
+                        <tr th:each="entry : ${severityWise}">
+                            <td><span class="severity-badge"
+                                th:classappend="${entry.key == 'High'} ? 'severity-high' : (${entry.key == 'Medium'} ? 'severity-medium' : 'severity-low')"
+                                th:text="${entry.key}"></span></td>
+                            <td><span class="count-badge" th:text="${entry.value}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Block-wise Summary Table -->
+    <div class="summary-section">
+        <h2 class="section-heading"><i class="fas fa-table"></i> Block-wise Maintenance Summary</h2>
+        <div class="table-panel">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Block Name</th>
+                            <th>Total</th>
+                            <th>Pending</th>
+                            <th>Resolved</th>
+                            <th>Urgent</th>
+                            <th>Est. Cost (&#8377;)</th>
+                            <th>Actual Cost (&#8377;)</th>
+                            <th>Avg Downtime</th>
+                            <th>Resolved %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="bs : ${blockSummaries}">
+                            <td><strong th:text="${bs.blockName}"></strong></td>
+                            <td th:text="${bs.totalRequests}"></td>
+                            <td th:text="${bs.pendingRequests}"></td>
+                            <td th:text="${bs.resolvedRequests}"></td>
+                            <td><span class="category-badge cat-urgent" th:if="${bs.urgentRequests > 0}" th:text="${bs.urgentRequests}"></span><span th:if="${bs.urgentRequests == 0}">0</span></td>
+                            <td th:text="${bs.totalEstimatedCost}"></td>
+                            <td th:text="${bs.totalActualCost}"></td>
+                            <td><span th:text="${bs.avgDowntimeHours}"></span>h</td>
+                            <td>
+                                <div class="pct-bar-container">
+                                    <div class="pct-bar" th:style="'width:' + ${bs.resolvedPercentage} + '%'"></div>
+                                    <span class="pct-text" th:text="${bs.resolvedPercentage} + '%'"></span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(blockSummaries)}">
+                            <td colspan="9" class="empty-state">No data available.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top 5 Requests -->
+    <div class="summary-section">
+        <h2 class="section-heading"><i class="fas fa-trophy"></i> Top 5 Maintenance Requests</h2>
+        <div class="table-panel">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Raised By</th>
+                            <th>Department</th>
+                            <th>Block</th>
+                            <th>Severity</th>
+                            <th>Priority</th>
+                            <th>Category</th>
+                            <th>Downtime</th>
+                            <th>Est. Cost</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="req, iterStat : ${top5Requests}">
+                            <td><span class="rank-medal" th:classappend="${iterStat.index == 0} ? 'rank-gold' : (${iterStat.index == 1} ? 'rank-silver' : (${iterStat.index == 2} ? 'rank-bronze' : ''))" th:text="${iterStat.index + 1}"></span></td>
+                            <td th:text="${req.raisedByName}"></td>
+                            <td th:text="${req.department}"></td>
+                            <td th:text="${req.blockName}"></td>
+                            <td><span class="severity-badge" th:classappend="${req.issueSeverity == 'High'} ? 'severity-high' : (${req.issueSeverity == 'Medium'} ? 'severity-medium' : 'severity-low')" th:text="${req.issueSeverity}"></span></td>
+                            <td><span class="priority-score" th:classappend="${req.priorityScore >= 70} ? 'priority-urgent' : (${req.priorityScore >= 50} ? 'priority-important' : 'priority-routine')" th:text="${req.priorityScore}"></span></td>
+                            <td><span class="category-badge" th:classappend="${req.maintenanceCategory == 'Urgent'} ? 'cat-urgent' : (${req.maintenanceCategory == 'Important'} ? 'cat-important' : 'cat-routine')" th:text="${req.maintenanceCategory}"></span></td>
+                            <td><span th:text="${req.downtimeHours}"></span>h</td>
+                            <td>&#8377;<span th:text="${req.estimatedRepairCost}"></span></td>
+                            <td><span class="status-badge" th:classappend="${req.requestStatus == 'Pending'} ? 'status-pending' : (${req.requestStatus == 'Resolved'} ? 'status-resolved' : 'status-extra')" th:text="${req.requestStatus}"></span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(top5Requests)}">
+                            <td colspan="10" class="empty-state">No data available.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer class="app-footer"><p>&copy; 2026 Campus Facility Maintenance System.</p></footer>
+</body>
+</html>

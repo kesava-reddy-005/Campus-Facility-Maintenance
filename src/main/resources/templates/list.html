@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Facility Maintenance - All Requests</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<header class="app-header">
+    <div class="header-content">
+        <div class="logo"><i class="fas fa-tools"></i><span>Campus Facility Maintenance</span></div>
+        <div class="header-nav">
+            <a th:href="@{/dashboard}" class="btn btn-ghost"><i class="fas fa-chart-bar"></i> Dashboard</a>
+            <a th:href="@{/maintenance/add}" class="btn btn-primary btn-add-new"><i class="fas fa-plus"></i> New Request</a>
+        </div>
+    </div>
+</header>
+<main class="container">
+    <div th:if="${successMessage}" class="alert alert-success">
+        <i class="fas fa-check-circle"></i><span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-error">
+        <i class="fas fa-exclamation-circle"></i><span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Filter Panel -->
+    <div class="filter-panel">
+        <div class="filter-header">
+            <h2><i class="fas fa-filter"></i> Search &amp; Filter</h2>
+            <a th:href="@{/maintenance}" class="btn btn-ghost btn-sm"><i class="fas fa-times"></i> Clear</a>
+        </div>
+        <form th:action="@{/maintenance}" method="get" class="filter-form">
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>Department</label>
+                    <select name="department">
+                        <option value="">All Departments</option>
+                        <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}" th:selected="${dept == selectedDepartment}"></option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Block Name</label>
+                    <select name="blockName">
+                        <option value="">All Blocks</option>
+                        <option th:each="block : ${blockNames}" th:value="${block}" th:text="${block}" th:selected="${block == selectedBlockName}"></option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Facility Type</label>
+                    <select name="facilityType">
+                        <option value="">All Types</option>
+                        <option th:each="ft : ${facilityTypes}" th:value="${ft}" th:text="${ft}" th:selected="${ft == selectedFacilityType}"></option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Issue Severity</label>
+                    <select name="issueSeverity">
+                        <option value="">All Severities</option>
+                        <option value="Low" th:selected="${'Low' == selectedIssueSeverity}">Low</option>
+                        <option value="Medium" th:selected="${'Medium' == selectedIssueSeverity}">Medium</option>
+                        <option value="High" th:selected="${'High' == selectedIssueSeverity}">High</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Request Status</label>
+                    <select name="requestStatus">
+                        <option value="">All Statuses</option>
+                        <option value="Pending" th:selected="${'Pending' == selectedRequestStatus}">Pending</option>
+                        <option value="Resolved" th:selected="${'Resolved' == selectedRequestStatus}">Resolved</option>
+                        <option value="Resolved with Extra Cost" th:selected="${'Resolved with Extra Cost' == selectedRequestStatus}">Resolved with Extra Cost</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Category</label>
+                    <select name="maintenanceCategory">
+                        <option value="">All Categories</option>
+                        <option th:each="cat : ${maintenanceCategories}" th:value="${cat}" th:text="${cat}" th:selected="${cat == selectedMaintenanceCategory}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Table -->
+    <div class="table-panel">
+        <div class="table-header">
+            <h2><i class="fas fa-list"></i> Maintenance Requests</h2>
+            <div class="table-header-right">
+                <span class="badge" th:text="${#lists.size(requests)} + ' records'"></span>
+                <span class="badge badge-info"><i class="fas fa-sort-amount-down"></i> Sorted by Priority</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Raised By</th>
+                        <th>Department</th>
+                        <th>Block</th>
+                        <th>Facility</th>
+                        <th>Severity</th>
+                        <th>Priority</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Downtime</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(requests)}">
+                        <td colspan="11" class="empty-state">
+                            <div class="empty-icon"><i class="fas fa-inbox"></i></div>
+                            <p>No maintenance requests found.</p>
+                            <a th:href="@{/maintenance/add}" class="btn btn-primary btn-sm">Add First Request</a>
+                        </td>
+                    </tr>
+                    <tr th:each="req, iterStat : ${requests}">
+                        <td><span class="rank-badge" th:text="${iterStat.index + 1}"></span></td>
+                        <td th:text="${req.raisedByName}"></td>
+                        <td th:text="${req.department}"></td>
+                        <td th:text="${req.blockName}"></td>
+                        <td th:text="${req.facilityType}"></td>
+                        <td>
+                            <span class="severity-badge"
+                                  th:classappend="${req.issueSeverity == 'High'} ? 'severity-high' : (${req.issueSeverity == 'Medium'} ? 'severity-medium' : 'severity-low')"
+                                  th:text="${req.issueSeverity}"></span>
+                        </td>
+                        <td>
+                            <span class="priority-score"
+                                  th:classappend="${req.priorityScore >= 70} ? 'priority-urgent' : (${req.priorityScore >= 50} ? 'priority-important' : 'priority-routine')"
+                                  th:text="${req.priorityScore}"></span>
+                        </td>
+                        <td>
+                            <span class="category-badge"
+                                  th:classappend="${req.maintenanceCategory == 'Urgent'} ? 'cat-urgent' : (${req.maintenanceCategory == 'Important'} ? 'cat-important' : 'cat-routine')"
+                                  th:text="${req.maintenanceCategory}"></span>
+                        </td>
+                        <td>
+                            <span class="status-badge"
+                                  th:classappend="${req.requestStatus == 'Pending'} ? 'status-pending' : (${req.requestStatus == 'Resolved'} ? 'status-resolved' : 'status-extra')"
+                                  th:text="${req.requestStatus}"></span>
+                        </td>
+                        <td><span th:text="${req.downtimeHours}"></span>h</td>
+                        <td class="action-buttons">
+                            <a th:href="@{/maintenance/view/{id}(id=${req.requestId})}" class="btn btn-icon btn-view" title="View"><i class="fas fa-eye"></i></a>
+                            <a th:href="@{/maintenance/edit/{id}(id=${req.requestId})}" class="btn btn-icon btn-edit" title="Edit"><i class="fas fa-edit"></i></a>
+                            <a th:href="@{/maintenance/delete/{id}(id=${req.requestId})}" class="btn btn-icon btn-delete" title="Delete"
+                               onclick="return confirm('Are you sure you want to delete this request?')"><i class="fas fa-trash-alt"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer class="app-footer"><p>&copy; 2026 Campus Facility Maintenance System.</p></footer>
+</body>
+</html>
